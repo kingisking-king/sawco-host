@@ -5,225 +5,644 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sawco Host · Modded game server hosting</title>
 <meta name="description" content="Managed Minecraft: Java Edition servers with mods set up for you, built-in anticheat and anti-xray, and daily backups.">
+<meta name="theme-color" content="#060d09">
 <link rel="icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
-/* ---- Edit these to change the look ---- */
 :root{
-  --bg:#0e1210; --panel:#161c18; --panel2:#1d2520; --line:#2a352d;
-  --text:#e8efe9; --muted:#9aa89e; --green:#82c653; --green2:#6cad45; --dirt:#8a6243;
-  --radius:14px;
+  --bg:#060d09; --bg2:#0a140e; --card:#0e1a12; --card2:#12221797; --line:#1d3123; --line2:#2a4632;
+  --text:#ecf5ee; --muted:#93a899; --dim:#63786a;
+  --grass:#7ed957; --grass2:#5fb83c; --sky:#62c9ff; --gold:#ffcf5c; --diamond:#5fe7e0; --red:#ff6b6b;
+  --head:"Bricolage Grotesque",system-ui,sans-serif; --body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --r:18px;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-a{color:var(--green)}
-.wrap{max-width:1100px;margin:0 auto;padding:0 22px}
-header{position:sticky;top:0;z-index:5;background:rgba(14,18,16,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-header .wrap{display:flex;align-items:center;gap:22px;height:64px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;color:var(--text);text-decoration:none}
-.brand img{width:30px;height:30px}
-nav{margin-left:auto;display:flex;gap:22px}
-nav a{color:var(--muted);text-decoration:none;font-size:15px}
-nav a:hover{color:var(--text)}
-.btn{display:inline-block;background:var(--green);color:#0d1a07;font-weight:700;padding:11px 20px;border-radius:10px;text-decoration:none;border:0;cursor:pointer;font-size:15px}
-.btn:hover{background:#93d465}
-.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
-.btn.ghost:hover{border-color:var(--green)}
-.hero{padding:90px 0 70px;position:relative;overflow:hidden}
-.hero .wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center}
-.tag{display:inline-block;font-size:13px;font-weight:700;color:var(--green);background:rgba(130,198,83,.12);border:1px solid rgba(130,198,83,.3);padding:5px 11px;border-radius:99px;margin-bottom:18px}
-h1{font-size:54px;line-height:1.05;margin:0 0 18px;letter-spacing:-1px}
-h1 span{color:var(--green)}
-.lead{font-size:19px;color:var(--muted);max-width:540px;margin:0 0 28px}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 var(--body);overflow-x:hidden}
+::selection{background:var(--grass);color:#06120a}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+h1,h2,h3{font-family:var(--head);letter-spacing:-.02em;margin:0}
+
+/* background texture */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
+  background:radial-gradient(1200px 600px at 75% -10%,rgba(126,217,87,.13),transparent 60%),radial-gradient(900px 500px at -10% 30%,rgba(98,201,255,.07),transparent 60%),
+  linear-gradient(var(--line) 1px,transparent 1px) 0 0/64px 64px,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/64px 64px;
+  -webkit-mask:linear-gradient(#000,transparent 85%);mask:linear-gradient(#000 0,rgba(0,0,0,.35) 40%,transparent 90%);opacity:.55}
+
+/* nav */
+header{position:fixed;top:14px;left:0;right:0;z-index:50;pointer-events:none}
+.bar{pointer-events:auto;max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:26px;padding:10px 10px 10px 18px;border:1px solid transparent;border-radius:16px;transition:.3s}
+header.scrolled .bar{background:rgba(8,16,11,.78);backdrop-filter:blur(14px) saturate(1.4);border-color:var(--line);box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.brand{display:flex;align-items:center;gap:10px;font:800 19px var(--head);text-decoration:none}
+.brand img{width:28px;height:28px}
+nav.links{margin-left:auto;display:flex;gap:4px}
+nav.links a{color:var(--muted);text-decoration:none;font-size:14.5px;font-weight:500;padding:8px 13px;border-radius:10px;transition:.2s}
+nav.links a:hover{color:var(--text);background:rgba(255,255,255,.05)}
+.btn{position:relative;display:inline-flex;align-items:center;gap:8px;background:var(--grass);color:#06120a;font:700 15px var(--body);padding:12px 20px;border-radius:12px;text-decoration:none;border:0;cursor:pointer;transition:transform .2s,box-shadow .2s,background .2s;box-shadow:0 0 0 1px rgba(255,255,255,.15) inset,0 8px 30px rgba(126,217,87,.25)}
+.btn:hover{transform:translateY(-2px);background:#93e66d;box-shadow:0 0 0 1px rgba(255,255,255,.2) inset,0 14px 40px rgba(126,217,87,.4)}
+.btn.ghost{background:rgba(255,255,255,.04);color:var(--text);box-shadow:0 0 0 1px var(--line2) inset}
+.btn.ghost:hover{background:rgba(255,255,255,.08);box-shadow:0 0 0 1px var(--grass) inset}
+.btn.sm{padding:9px 16px;font-size:14px}
+.btn svg{width:16px;height:16px}
+
+/* hero */
+.hero{position:relative;min-height:100vh;display:flex;align-items:center;padding:130px 0 60px}
+.hero .wrap{display:grid;grid-template-columns:1.05fr 1fr;gap:30px;align-items:center;width:100%}
+.pill{display:inline-flex;align-items:center;gap:9px;font-size:13.5px;font-weight:600;color:var(--text);background:rgba(126,217,87,.08);border:1px solid rgba(126,217,87,.28);padding:6px 14px 6px 8px;border-radius:99px;margin-bottom:26px}
+.pill b{background:var(--grass);color:#06120a;font-size:11px;padding:2px 8px;border-radius:99px;letter-spacing:.04em}
+h1{font-size:clamp(44px,6.4vw,82px);line-height:.98;font-weight:800;margin-bottom:24px}
+h1 .g{background:linear-gradient(100deg,var(--grass) 10%,#c7f59f 50%,var(--sky) 95%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:clamp(17px,1.6vw,20px);color:var(--muted);max-width:540px;margin:0 0 34px}
 .cta{display:flex;gap:12px;flex-wrap:wrap}
-.cube{width:100%;max-width:340px;justify-self:center;filter:drop-shadow(0 30px 40px rgba(0,0,0,.5));animation:bob 5s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-12px)}}
-@media (prefers-reduced-motion:reduce){.cube{animation:none}}
-section{padding:70px 0;border-top:1px solid var(--line)}
-h2{font-size:34px;margin:0 0 10px;letter-spacing:-.5px}
-.sub{color:var(--muted);margin:0 0 36px;max-width:640px}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
-.card h3{margin:0 0 6px;font-size:18px}
-.card p{margin:0;color:var(--muted);font-size:15px}
-.ic{width:38px;height:38px;border-radius:9px;background:rgba(130,198,83,.13);display:grid;place-items:center;margin-bottom:14px;color:var(--green)}
-.ic svg{width:20px;height:20px}
-.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:stretch}
-.plan{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:28px;display:flex;flex-direction:column}
-.plan.best{border-color:var(--green);background:linear-gradient(180deg,rgba(130,198,83,.09),var(--panel) 45%);position:relative}
-.plan.best::before{content:"Most picked";position:absolute;top:-12px;left:24px;background:var(--green);color:#0d1a07;font-size:12px;font-weight:800;padding:3px 10px;border-radius:99px}
-.plan h3{margin:0;font-size:20px}
-.plan .for{color:var(--muted);font-size:14px;margin:2px 0 16px}
-.price{font-size:44px;font-weight:800;letter-spacing:-1px}
-.price small{font-size:16px;color:var(--muted);font-weight:500;letter-spacing:0}
-.plan ul{list-style:none;padding:0;margin:18px 0 24px;flex:1}
-.plan li{padding:7px 0 7px 26px;position:relative;font-size:15px;border-bottom:1px solid var(--line)}
-.plan li:last-child{border:0}
-.plan li::before{content:"";position:absolute;left:2px;top:13px;width:12px;height:7px;border-left:2.5px solid var(--green);border-bottom:2.5px solid var(--green);transform:rotate(-45deg)}
-.plan .btn{text-align:center}
-.extras{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:18px}
-.extra{background:var(--panel2);border:1px dashed var(--line);border-radius:var(--radius);padding:20px;display:flex;justify-content:space-between;gap:14px;align-items:baseline}
-.extra b{display:block}
-.extra span{color:var(--muted);font-size:14px}
-.extra .p{font-weight:800;font-size:20px;white-space:nowrap;color:var(--green)}
-.loaders{display:flex;flex-wrap:wrap;gap:10px}
-.loaders span{background:var(--panel);border:1px solid var(--line);padding:9px 16px;border-radius:99px;font-weight:600;font-size:15px}
-.cmp{width:100%;border-collapse:collapse;background:var(--panel);border-radius:var(--radius);overflow:hidden;font-size:15px}
-.cmp th,.cmp td{padding:13px 16px;text-align:left;border-bottom:1px solid var(--line)}
-.cmp th{background:var(--panel2);font-size:14px;color:var(--muted);font-weight:600}
-.cmp td:nth-child(2){color:var(--green);font-weight:600}
-.cmp tr:last-child td{border:0}
-.no{color:var(--muted)}
-details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin-bottom:10px}
-summary{cursor:pointer;font-weight:600}
-details p{color:var(--muted);margin:10px 0 0}
-.wait{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
-form{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:26px;display:grid;gap:14px}
-label{font-size:14px;color:var(--muted);display:grid;gap:6px}
-input,select,textarea{background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:9px;padding:11px 12px;font:inherit}
-input:focus,select:focus,textarea:focus{outline:2px solid var(--green);outline-offset:-1px;border-color:transparent}
-.msg{font-size:14px;min-height:20px}
-.msg.ok{color:var(--green)} .msg.err{color:#f0a36a}
-footer{border-top:1px solid var(--line);padding:30px 0 40px;color:var(--muted);font-size:13px}
-footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
-@media (max-width:860px){
-  h1{font-size:40px}
-  .hero .wrap,.wait{grid-template-columns:1fr}
-  .cube{max-width:200px;grid-row:1}
-  .grid3,.plans,.extras{grid-template-columns:1fr}
-  nav{display:none}
-  .cmp{font-size:13px}.cmp th,.cmp td{padding:10px}
+.trust{display:flex;gap:22px;margin-top:38px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.trust span{display:flex;align-items:center;gap:8px}
+.trust svg{width:18px;height:18px;color:var(--grass)}
+.stage{position:relative;aspect-ratio:1/1;max-height:640px;width:100%}
+#world{position:absolute;inset:-6% -2% -4% -10%;width:112%;height:110%}
+.stage .fallback{position:absolute;inset:18%;animation:bob 5s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-14px)}}
+.float{position:absolute;background:rgba(10,20,14,.82);backdrop-filter:blur(12px);border:1px solid var(--line2);border-radius:14px;padding:12px 14px;font-size:13px;box-shadow:0 20px 50px rgba(0,0,0,.45);animation:bob 6s ease-in-out infinite}
+.float .t{font-weight:700;display:flex;align-items:center;gap:8px}
+.float .s{color:var(--muted);font-size:12px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--grass);box-shadow:0 0 0 0 rgba(126,217,87,.7);animation:ping 2s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 9px rgba(126,217,87,0)}100%{box-shadow:0 0 0 0 rgba(126,217,87,0)}}
+.f1{top:12%;left:-2%}
+.f2{bottom:14%;right:-2%;animation-delay:-2s}
+.f2 .t{color:var(--red)}
+.f3{bottom:4%;left:10%;animation-delay:-4s}
+.scrollhint{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);color:var(--dim);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.scrollhint i{width:22px;height:34px;border:2px solid var(--line2);border-radius:12px;position:relative}
+.scrollhint i::after{content:"";position:absolute;left:50%;top:6px;width:4px;height:7px;margin-left:-2px;border-radius:2px;background:var(--grass);animation:wheel 1.8s infinite}
+@keyframes wheel{to{transform:translateY(12px);opacity:0}}
+
+/* marquee */
+.marquee{border-block:1px solid var(--line);background:rgba(10,20,14,.6);overflow:hidden;padding:18px 0;position:relative}
+.marquee::before,.marquee::after{content:"";position:absolute;top:0;bottom:0;width:120px;z-index:1}
+.marquee::before{left:0;background:linear-gradient(90deg,var(--bg),transparent)}.marquee::after{right:0;background:linear-gradient(-90deg,var(--bg),transparent)}
+.track{display:flex;gap:46px;width:max-content;animation:slide 38s linear infinite}
+.track span{display:flex;align-items:center;gap:10px;font:600 17px var(--head);color:var(--muted);white-space:nowrap}
+.track span::before{content:"";width:12px;height:12px;background:var(--c,var(--grass));transform:rotate(45deg);border-radius:2px}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+/* sections */
+section{padding:120px 0;position:relative}
+.kicker{font:600 13px var(--mono);color:var(--grass);text-transform:uppercase;letter-spacing:.12em;margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.kicker::before{content:"";width:22px;height:2px;background:var(--grass)}
+h2{font-size:clamp(34px,4.4vw,56px);line-height:1.04;font-weight:800;margin-bottom:18px;max-width:760px}
+.sub{color:var(--muted);font-size:18px;max-width:620px;margin:0 0 56px}
+
+/* bento */
+.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:18px}
+.tile{position:relative;background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:var(--r);padding:28px;overflow:hidden;transition:border-color .3s,transform .3s}
+.tile:hover{border-color:var(--line2);transform:translateY(-3px)}
+.tile::after{content:"";position:absolute;inset:0;background:radial-gradient(400px circle at var(--mx,50%) var(--my,0%),rgba(126,217,87,.08),transparent 60%);opacity:0;transition:.3s;pointer-events:none}
+.tile:hover::after{opacity:1}
+.tile h3{font-size:22px;margin-bottom:8px}
+.tile p{color:var(--muted);margin:0;font-size:15px;max-width:420px}
+.c3{grid-column:span 3}.c2{grid-column:span 2}.c4{grid-column:span 4}
+.vis{margin-top:24px}
+.mods{display:grid;gap:8px}
+.mod{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}
+.mod .ic{width:32px;height:32px;border-radius:8px;flex:none}
+.mod b{display:block;font-weight:600}
+.mod small{color:var(--dim);font-size:12px}
+.mod .ok{margin-left:auto;font:600 12px var(--mono);color:var(--grass);background:rgba(126,217,87,.1);padding:3px 9px;border-radius:99px;white-space:nowrap}
+.mod .off{margin-left:auto;font:600 12px var(--mono);color:var(--gold);background:rgba(255,207,92,.1);padding:3px 9px;border-radius:99px;white-space:nowrap}
+.feed{font:13px/1.5 var(--mono);background:#050b07;border:1px solid var(--line);border-radius:12px;padding:14px;height:188px;overflow:hidden;position:relative}
+.feed::after{content:"";position:absolute;left:0;right:0;bottom:0;height:50px;background:linear-gradient(transparent,#050b07)}
+.feed div{white-space:nowrap;animation:in .5s both}
+.feed .r{color:var(--red)}.feed .y{color:var(--gold)}.feed .g{color:var(--grass)}.feed .m{color:var(--dim)}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.xray{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.xray figure{margin:0}
+.xray canvas{width:100%;aspect-ratio:1;border-radius:10px;border:1px solid var(--line);image-rendering:pixelated;display:block}
+.xray figcaption{font-size:12.5px;color:var(--dim);margin-top:7px;text-align:center}
+.timeline{display:flex;align-items:end;gap:6px;height:110px;padding-top:10px}
+.timeline i{flex:1;background:linear-gradient(var(--grass),var(--grass2));border-radius:4px 4px 2px 2px;opacity:.85;transition:.3s}
+.timeline i.now{background:linear-gradient(var(--sky),#2f8fc4);opacity:1}
+.tl-label{display:flex;justify-content:space-between;color:var(--dim);font:12px var(--mono);margin-top:8px}
+.big-n{font:800 64px/1 var(--head);background:linear-gradient(var(--text),var(--muted));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* panel mockup */
+.panel{margin-top:10px;border:1px solid var(--line2);border-radius:22px;background:#08110b;box-shadow:0 50px 120px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.03) inset;overflow:hidden;transform:perspective(1800px) rotateX(8deg);transform-origin:top;transition:transform .8s}
+.panel.flat{transform:none}
+.chrome{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);background:#0a150e}
+.chrome i{width:11px;height:11px;border-radius:50%;background:#2a3a2f}
+.chrome span{margin:0 auto;font:12px var(--mono);color:var(--dim);background:#06100a;padding:4px 40px;border-radius:7px}
+.app{display:grid;grid-template-columns:230px 1fr;min-height:430px}
+.side{border-right:1px solid var(--line);padding:16px;display:grid;align-content:start;gap:8px}
+.srv{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;font-size:14px;border:1px solid transparent}
+.srv.on{background:rgba(126,217,87,.07);border-color:rgba(126,217,87,.25)}
+.srv .b{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font:700 12px var(--mono);color:#06120a}
+.srv small{display:block;color:var(--dim);font-size:12px}
+.mainp{padding:22px;display:grid;gap:16px;align-content:start}
+.ph{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.ph h4{margin:0;font:800 24px var(--head)}
+.badge{font:600 12px var(--mono);padding:4px 10px;border-radius:99px;background:rgba(126,217,87,.12);color:var(--grass);display:flex;align-items:center;gap:7px}
+.ph .acts{margin-left:auto;display:flex;gap:8px}
+.ph .acts span{font-size:13px;padding:7px 13px;border-radius:9px;border:1px solid var(--line2);color:var(--muted)}
+.ph .acts span.r{border-color:rgba(255,107,107,.35);color:var(--red)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:rgba(255,255,255,.02)}
+.stat small{color:var(--dim);font-size:12px}
+.stat b{display:block;font:700 20px var(--head)}
+.spark{height:26px;margin-top:4px;width:100%;display:block}
+.tabsm{display:flex;gap:4px;border-bottom:1px solid var(--line)}
+.tabsm span{font-size:13.5px;padding:8px 12px;color:var(--dim)}
+.tabsm span.on{color:var(--text);box-shadow:0 -2px 0 var(--grass) inset}
+.console{font:12.5px/1.65 var(--mono);color:#b9c9bd;background:#050b07;border:1px solid var(--line);border-radius:12px;padding:14px;height:170px;overflow:hidden}
+.console .r{color:var(--red)}.console .g{color:var(--grass)}.console .m{color:var(--dim)}.console .y{color:var(--gold)}
+
+/* numbers */
+.nums{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--card)}
+.nums div{padding:34px 28px;border-right:1px solid var(--line)}
+.nums div:last-child{border:0}
+.nums b{display:block;font:800 46px/1 var(--head);color:var(--text);margin-bottom:8px}
+.nums b em{font-style:normal;color:var(--grass)}
+.nums span{color:var(--muted);font-size:14.5px}
+
+/* plans */
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:stretch}
+.plan{position:relative;border-radius:22px;padding:32px;background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);display:flex;flex-direction:column;transition:transform .3s,border-color .3s}
+.plan:hover{transform:translateY(-6px);border-color:var(--line2)}
+.plan .ore{width:46px;height:46px;margin-bottom:20px}
+.plan h3{font-size:26px}
+.plan .for{color:var(--muted);font-size:14.5px;margin:4px 0 22px}
+.price{display:flex;align-items:baseline;gap:6px}
+.price b{font:800 58px/1 var(--head);letter-spacing:-.03em}
+.price small{color:var(--muted)}
+.plan ul{list-style:none;padding:0;margin:26px 0 30px;flex:1;display:grid;gap:12px}
+.plan li{display:flex;gap:11px;font-size:15px;align-items:flex-start}
+.plan li svg{width:18px;height:18px;flex:none;margin-top:3px;color:var(--grass)}
+.plan .btn{justify-content:center}
+.plan.best{background:linear-gradient(180deg,#11261a,var(--bg2) 60%);border-color:transparent}
+.plan.best::before{content:"";position:absolute;inset:-1px;border-radius:23px;padding:1px;background:linear-gradient(160deg,var(--grass),rgba(98,201,255,.6) 40%,var(--line) 75%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.plan.best .flag{position:absolute;top:22px;right:22px;font:700 11.5px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:#06120a;background:var(--grass);padding:4px 10px;border-radius:99px}
+.extras{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}
+.extra{border:1px dashed var(--line2);border-radius:16px;padding:20px 22px;display:flex;justify-content:space-between;align-items:center;gap:16px;background:rgba(255,255,255,.015)}
+.extra b{display:block;font-size:15.5px}
+.extra span{color:var(--muted);font-size:13.5px}
+.extra .p{font:800 22px var(--head);color:var(--grass);white-space:nowrap}
+
+/* compare */
+.cmp{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--card)}
+.row{display:grid;grid-template-columns:1.4fr 1fr 1fr;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.row>div{padding:17px 22px;display:flex;align-items:center;gap:10px;font-size:15px}
+.row>div:nth-child(2){background:rgba(126,217,87,.05);color:var(--text);font-weight:600}
+.row>div:nth-child(3){color:var(--dim)}
+.row.head>div{font:600 13px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.row.head>div:nth-child(2){color:var(--grass)}
+.yes{width:20px;height:20px;color:var(--grass);flex:none}.no{width:18px;height:18px;color:var(--dim);flex:none}
+
+/* faq */
+.faq{display:grid;grid-template-columns:.8fr 1.2fr;gap:60px}
+details{border-bottom:1px solid var(--line);padding:22px 0}
+details:first-child{border-top:1px solid var(--line)}
+summary{cursor:pointer;font:600 18px var(--head);list-style:none;display:flex;justify-content:space-between;gap:20px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:400 26px/0.8 var(--body);color:var(--grass);transition:.3s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{color:var(--muted);margin:12px 0 0;max-width:620px}
+
+/* waitlist */
+.cta-box{position:relative;border-radius:28px;padding:70px;overflow:hidden;border:1px solid var(--line2);background:radial-gradient(800px 400px at 0% 0%,rgba(126,217,87,.16),transparent 60%),radial-gradient(700px 400px at 100% 100%,rgba(98,201,255,.12),transparent 60%),var(--card);display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.cta-box h2{font-size:clamp(34px,4vw,50px)}
+.perks{display:grid;gap:12px;margin-top:26px;color:var(--muted)}
+.perks span{display:flex;gap:10px;align-items:center}
+.perks svg{width:18px;height:18px;color:var(--grass);flex:none}
+form{background:rgba(5,11,7,.7);border:1px solid var(--line2);border-radius:20px;padding:28px;display:grid;gap:16px;backdrop-filter:blur(8px)}
+label{font-size:13.5px;font-weight:600;color:var(--muted);display:grid;gap:7px}
+input,select,textarea{background:#050b07;border:1px solid var(--line2);color:var(--text);border-radius:11px;padding:13px 14px;font:15px var(--body);transition:.2s;width:100%}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--grass);box-shadow:0 0 0 4px rgba(126,217,87,.15)}
+.planpick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.planpick input{position:absolute;opacity:0;pointer-events:none}
+.planpick label{cursor:pointer;border:1px solid var(--line2);border-radius:11px;padding:11px;text-align:center;color:var(--text);font-weight:600;transition:.2s;display:block;background:#050b07}
+.planpick label small{display:block;color:var(--dim);font-weight:500;font-size:12px}
+.planpick input:checked+label{border-color:var(--grass);background:rgba(126,217,87,.1);box-shadow:0 0 0 3px rgba(126,217,87,.12)}
+.planpick input:focus-visible+label{outline:2px solid var(--grass)}
+form .btn{justify-content:center;width:100%;padding:15px}
+.msg{font-size:14px;min-height:21px;text-align:center}
+.msg.ok{color:var(--grass)}.msg.err{color:var(--gold)}
+
+footer{border-top:1px solid var(--line);padding:40px 0 50px;color:var(--dim);font-size:13.5px}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+footer .brand{font-size:16px;color:var(--text)}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(28px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}html{scroll-behavior:auto}}
+
+@media (max-width:980px){
+  .hero{min-height:auto;padding-top:110px}
+  .hero .wrap,.faq,.cta-box{grid-template-columns:1fr}
+  .stage{max-width:520px;margin:10px auto 0;aspect-ratio:1/.9}
+  .c3,.c2,.c4{grid-column:span 6}
+  .plans,.extras{grid-template-columns:1fr}
+  .nums{grid-template-columns:1fr 1fr}.nums div:nth-child(2){border-right:0}.nums div:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .app{grid-template-columns:1fr}.side{display:none}
+  .stats{grid-template-columns:1fr 1fr}
+  .cta-box{padding:34px 22px}
+  nav.links{display:none}
+  section{padding:84px 0}
+  .scrollhint{display:none}
+}
+@media (max-width:560px){
+  .row{grid-template-columns:1.2fr .9fr .9fr}.row>div{padding:13px 12px;font-size:13.5px}
+  .f1{left:0;top:4%}.f2{right:0;bottom:6%}.f3{display:none}
+  .float{padding:9px 11px;font-size:12px}
+  .nums b{font-size:36px}
+  .ph .acts{display:none}
+  .tile{padding:22px}
 }
 </style>
 </head>
 <body>
 
-<header><div class="wrap">
-  <a class="brand" href="#"><img src="icon.svg" alt="">Sawco Host</a>
-  <nav><a href="#features">Features</a><a href="#plans">Plans</a><a href="#faq">FAQ</a></nav>
-  <a class="btn" href="#waitlist">Join the waitlist</a>
+<header id="hdr"><div class="bar">
+  <a class="brand" href="#top"><img src="icon.svg" alt="">Sawco Host</a>
+  <nav class="links"><a href="#features">Features</a><a href="#panel">Panel</a><a href="#plans">Plans</a><a href="#faq">FAQ</a></nav>
+  <a class="btn sm" href="#waitlist">Join the waitlist</a>
 </div></header>
 
-<div class="hero"><div class="wrap">
+<div class="hero" id="top"><div class="wrap">
   <div>
-    <div class="tag">Opening soon · Waitlist gets the first month half off</div>
-    <h1>Modded servers, <span>set up for you.</span></h1>
-    <p class="lead">Tell us the mods you want. We install them, make them work together and hand you a server that's ready to play. Anticheat and anti-xray come built in.</p>
-    <div class="cta"><a class="btn" href="#waitlist">Join the waitlist</a><a class="btn ghost" href="#plans">See plans</a></div>
+    <div class="pill rv"><b>SOON</b> Waitlist gets the first month half off</div>
+    <h1 class="rv">Your modded server,<br><span class="g">built for you.</span></h1>
+    <p class="lead rv">Tell us what you want to play. We install the mods, fix the crashes and hand you a server that just works, with anticheat and anti-xray already on.</p>
+    <div class="cta rv"><a class="btn" href="#waitlist">Join the waitlist <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn ghost" href="#plans">See plans</a></div>
+    <div class="trust rv">
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8.3 8 9 4.6-.7 8-4 8-9V6z"/></svg>Anticheat included</span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Daily backups</span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 5 5L20 7"/></svg>Cancel any time</span>
+    </div>
   </div>
-  <svg class="cube" viewBox="0 0 32 32" aria-hidden="true"><path fill="#82c653" d="M16 3 29 9.5 16 16 3 9.5z"/><path fill="#8a6243" d="M3 9.5 16 16v13L3 22.5z"/><path fill="#664630" d="M29 9.5 16 16v13l13-6.5z"/><path fill="#6cad45" d="M3 9.5 16 16v3.5L3 13z"/><path fill="#568c36" d="M29 9.5 16 16v3.5L29 13z"/></svg>
+  <div class="stage rv">
+    <svg class="fallback" viewBox="0 0 32 32" aria-hidden="true"><path fill="#7ed957" d="M16 3 29 9.5 16 16 3 9.5z"/><path fill="#8a6243" d="M3 9.5 16 16v13L3 22.5z"/><path fill="#664630" d="M29 9.5 16 16v13l13-6.5z"/><path fill="#6cad45" d="M3 9.5 16 16v3.5L3 13z"/><path fill="#568c36" d="M29 9.5 16 16v3.5L29 13z"/></svg>
+    <canvas id="world" aria-label="A small block island floating on water"></canvas>
+    <div class="float f1"><div class="t"><span class="dot"></span>Survival SMP is online</div><div class="s">12 of 20 players · 20.0 TPS</div></div>
+    <div class="float f2"><div class="t">⚑ AntiCheat: kicked a player</div><div class="s">Fly check · VL 40</div></div>
+    <div class="float f3"><div class="t" style="color:var(--sky)">✓ Backup saved</div><div class="s">world · 2 minutes ago</div></div>
+  </div>
+</div>
+<div class="scrollhint"><i></i></div>
+</div>
+
+<div class="marquee" aria-label="Supported loaders"><div class="track" id="track">
+  <span>Vanilla</span><span style="--c:#dbb68f">Fabric</span><span style="--c:#f7a23b">NeoForge</span><span style="--c:#7c8aa6">Forge</span><span style="--c:#c792ea">Quilt</span><span style="--c:#62c9ff">Paper</span><span style="--c:#d58cff">Purpur</span><span style="--c:#f16436">CurseForge packs</span><span style="--c:#1bd96a">Modrinth packs</span><span style="--c:#ffcf5c">Every version back to 1.2.5</span>
 </div></div>
 
 <section id="features"><div class="wrap">
-  <h2>Why Sawco Host</h2>
-  <p class="sub">Cheap hosts give you an empty box and a support ticket. We give you a server that already works.</p>
-  <div class="grid3">
-    <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></div><h3>We set up your mods</h3><p>Send a list or a modpack. We install it, fix the crashes and turn off the client-only mods before you ever log in.</p></div>
-    <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8.3 8 9 4.6-.7 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></div><h3>Sawco AntiCheat built in</h3><p>Our own server-side anticheat catches fly, speed, reach and kill aura. Players don't install anything.</p></div>
-    <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><path d="m3 3 18 18"/></svg></div><h3>Anti-xray on</h3><p>Buried ores are hidden from X-ray users, so your survival world stays fair.</p></div>
-    <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></div><h3>Daily backups</h3><p>Every world is backed up each day. Griefed or broken? We roll it back.</p></div>
-    <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div><h3>Easy control panel</h3><p>Start, stop, console, files, players and worlds from your browser or phone.</p></div>
-    <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div><h3>Fast, protected machines</h3><p>Modern high-clock CPUs, NVMe storage and attack protection, in a US data center.</p></div>
+  <div class="kicker rv">Why Sawco Host</div>
+  <h2 class="rv">Other hosts hand you an empty box. We hand you a working server.</h2>
+  <p class="sub rv">Everything a modded server needs is set up before you log in, and it's watched after you do.</p>
+  <div class="bento">
+    <div class="tile c3 rv">
+      <h3>We set up your mods</h3>
+      <p>Send a mod list or a modpack. We install it, make the mods work together and turn off the ones that only belong on players' PCs.</p>
+      <div class="vis mods">
+        <div class="mod"><canvas class="ic" data-ore="#4da3ff"></canvas><div><b>Create</b><small>6.0 · NeoForge</small></div><span class="ok">✓ tested</span></div>
+        <div class="mod"><canvas class="ic" data-ore="#e6a54b"></canvas><div><b>Farmer's Delight</b><small>1.2 · NeoForge</small></div><span class="ok">✓ tested</span></div>
+        <div class="mod"><canvas class="ic" data-ore="#b77cff"></canvas><div><b>Waystones</b><small>21.1 · NeoForge</small></div><span class="ok">✓ tested</span></div>
+        <div class="mod"><canvas class="ic" data-ore="#7ed957"></canvas><div><b>Shader pack</b><small>Players' PCs only</small></div><span class="off">turned off</span></div>
+      </div>
+    </div>
+    <div class="tile c3 rv">
+      <h3>Sawco AntiCheat, built in</h3>
+      <p>Our own server-side anticheat with 16 checks catches fly, speed, reach and kill aura. Players don't install anything.</p>
+      <div class="vis feed" id="feed"></div>
+    </div>
+    <div class="tile c4 rv">
+      <h3>Anti-xray is on from day one</h3>
+      <p>X-ray users see fake ores everywhere, so the real diamonds stay hidden until someone actually mines to them.</p>
+      <div class="vis xray">
+        <figure><canvas id="xr1" width="24" height="24"></canvas><figcaption>What a cheater sees</figcaption></figure>
+        <figure><canvas id="xr2" width="24" height="24"></canvas><figcaption>What's really there</figcaption></figure>
+      </div>
+    </div>
+    <div class="tile c2 rv">
+      <h3>Daily backups</h3>
+      <p>Griefed or broken? Roll back to any of the last 14 days.</p>
+      <div class="vis"><div class="timeline" id="tl"></div><div class="tl-label"><span>14 days ago</span><span>today</span></div></div>
+    </div>
+    <div class="tile c2 rv">
+      <h3>Switch versions, keep your world</h3>
+      <p>Move from Vanilla to Fabric or NeoForge in one click. Your world is backed up first.</p>
+      <div class="vis big-n">1 click</div>
+    </div>
+    <div class="tile c2 rv">
+      <h3>Run it from your phone</h3>
+      <p>Start, stop, console, players and files from any browser.</p>
+      <div class="vis big-n">Anywhere</div>
+    </div>
+    <div class="tile c2 rv">
+      <h3>Custom mods, just for you</h3>
+      <p>Want a feature no mod has? We'll build it for your server.</p>
+      <div class="vis big-n">From $25</div>
+    </div>
   </div>
 </div></section>
 
-<section><div class="wrap">
-  <h2>Every version, every loader</h2>
-  <p class="sub">Brand new snapshots back to the classics. Switch any time and keep your world.</p>
-  <div class="loaders"><span>Vanilla</span><span>Fabric</span><span>NeoForge</span><span>Forge</span><span>Quilt</span><span>Paper</span><span>Purpur</span><span>CurseForge packs</span><span>Modrinth packs</span></div>
+<section id="panel" style="padding-top:20px"><div class="wrap">
+  <div class="kicker rv">The control panel</div>
+  <h2 class="rv">Everything in one clean screen.</h2>
+  <p class="sub rv">No confusing admin pages. One place for the console, players, worlds, mods, backups and settings.</p>
+  <div class="panel rv" id="mock">
+    <div class="chrome"><i></i><i></i><i></i><span>panel.sawcohost</span></div>
+    <div class="app">
+      <div class="side">
+        <div class="srv on"><div class="b" style="background:#dbb68f">F</div><div>Survival SMP<small>Fabric 26.4 · online</small></div></div>
+        <div class="srv"><div class="b" style="background:#f7a23b">N</div><div>Create world<small>NeoForge 1.21.1 · off</small></div></div>
+        <div class="srv"><div class="b" style="background:#7ed957">V</div><div>Creative<small>Vanilla 26.4 · off</small></div></div>
+      </div>
+      <div class="mainp">
+        <div class="ph"><h4>Survival SMP</h4><span class="badge"><span class="dot"></span>Running</span><div class="acts"><span>Restart</span><span class="r">Stop</span></div></div>
+        <div class="stats">
+          <div class="stat"><small>Players</small><b>12 / 20</b></div>
+          <div class="stat"><small>Memory</small><b>5.1 GB</b><svg class="spark" viewBox="0 0 100 26" preserveAspectRatio="none"><path d="M0 20 15 18 30 19 45 12 60 14 75 9 100 11" fill="none" stroke="#62c9ff" stroke-width="2"/></svg></div>
+          <div class="stat"><small>CPU</small><b>23%</b><svg class="spark" viewBox="0 0 100 26" preserveAspectRatio="none"><path d="M0 16 15 12 30 17 45 10 60 15 75 13 100 8" fill="none" stroke="#7ed957" stroke-width="2"/></svg></div>
+          <div class="stat"><small>Uptime</small><b>6d 4h</b></div>
+        </div>
+        <div class="tabsm"><span class="on">Console</span><span>Players</span><span>Worlds</span><span>Mods</span><span>Backups</span><span>Settings</span></div>
+        <div class="console" id="con"></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section style="padding-top:20px"><div class="wrap">
+  <div class="nums rv">
+    <div><b>9</b><span>Loaders and pack types</span></div>
+    <div><b>16</b><span>Anticheat checks</span></div>
+    <div><b>14<em>d</em></b><span>Of backups on Diamond</span></div>
+    <div><b>0</b><span>Setup work for you</span></div>
+  </div>
 </div></section>
 
 <section id="plans"><div class="wrap">
-  <h2>Plans</h2>
-  <p class="sub">Monthly, cancel any time. Every plan includes anticheat, anti-xray, daily backups and every loader.</p>
+  <div class="kicker rv">Plans</div>
+  <h2 class="rv">Simple monthly plans.</h2>
+  <p class="sub rv">Cancel any time. Every plan has anticheat, anti-xray, daily backups and every loader.</p>
   <div class="plans">
-    <div class="plan">
-      <h3>Stone</h3><div class="for">Vanilla or light mods · up to 8 friends</div>
-      <div class="price">$14<small>/month</small></div>
-      <ul><li>4 GB RAM</li><li>25 GB NVMe storage</li><li>Daily backups, 3 kept</li><li>Plugins and light mods</li></ul>
+    <div class="plan rv">
+      <canvas class="ore" data-ore="#9aa3a8"></canvas>
+      <h3>Stone</h3><div class="for">Vanilla or light mods, up to 8 friends</div>
+      <div class="price"><b>$14</b><small>/month</small></div>
+      <ul>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="m5 12 5 5L20 7"/></svg>4 GB RAM</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="m5 12 5 5L20 7"/></svg>25 GB NVMe storage</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="m5 12 5 5L20 7"/></svg>Daily backups, 3 kept</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="m5 12 5 5L20 7"/></svg>Plugins and light mods</li>
+      </ul>
       <a class="btn ghost" href="#waitlist" data-plan="Stone">Join the waitlist</a>
     </div>
-    <div class="plan best">
-      <h3>Iron</h3><div class="for">Modpacks · up to 15 players</div>
-      <div class="price">$28<small>/month</small></div>
-      <ul><li>8 GB RAM</li><li>60 GB NVMe storage</li><li>Daily backups, 7 kept</li><li>Free mod setup ($50 value)</li><li>Priority support</li></ul>
+    <div class="plan best rv">
+      <span class="flag">Most picked</span>
+      <canvas class="ore" data-ore="#e8c9a8"></canvas>
+      <h3>Iron</h3><div class="for">Modpacks, up to 15 players</div>
+      <div class="price"><b>$28</b><small>/month</small></div>
+      <ul>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="m5 12 5 5L20 7"/></svg>8 GB RAM</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="m5 12 5 5L20 7"/></svg>60 GB NVMe storage</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="m5 12 5 5L20 7"/></svg>Daily backups, 7 kept</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="m5 12 5 5L20 7"/></svg>Free mod setup ($50 value)</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="m5 12 5 5L20 7"/></svg>Priority support</li>
+      </ul>
       <a class="btn" href="#waitlist" data-plan="Iron">Join the waitlist</a>
     </div>
-    <div class="plan">
+    <div class="plan rv">
+      <canvas class="ore" data-ore="#5fe7e0"></canvas>
       <h3>Diamond</h3><div class="for">Big modpacks or a public SMP</div>
-      <div class="price">$40<small>/month</small></div>
-      <ul><li>12 GB RAM</li><li>100 GB NVMe storage</li><li>Daily backups, 14 kept</li><li>Free mod setup ($50 value)</li><li>Priority support</li></ul>
+      <div class="price"><b>$40</b><small>/month</small></div>
+      <ul>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="m5 12 5 5L20 7"/></svg>12 GB RAM</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="m5 12 5 5L20 7"/></svg>100 GB NVMe storage</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="m5 12 5 5L20 7"/></svg>Daily backups, 14 kept</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="m5 12 5 5L20 7"/></svg>Free mod setup ($50 value)</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="m5 12 5 5L20 7"/></svg>Priority support</li>
+      </ul>
       <a class="btn ghost" href="#waitlist" data-plan="Diamond">Join the waitlist</a>
     </div>
   </div>
   <div class="extras">
-    <div class="extra"><div><b>Mod setup</b><span>We build and test your mod list (Stone plan)</span></div><div class="p">$50</div></div>
-    <div class="extra"><div><b>Custom mod</b><span>A feature made just for your server</span></div><div class="p">from $25</div></div>
-    <div class="extra"><div><b>Server move</b><span>We bring your world from another host</span></div><div class="p">Free</div></div>
+    <div class="extra rv"><div><b>Mod setup</b><span>We build and test your mod list (Stone)</span></div><div class="p">$50</div></div>
+    <div class="extra rv"><div><b>Custom mod</b><span>A feature made just for your server</span></div><div class="p">from $25</div></div>
+    <div class="extra rv"><div><b>Server move</b><span>We bring your world from another host</span></div><div class="p">Free</div></div>
   </div>
 </div></section>
 
-<section><div class="wrap">
-  <h2>Compared with budget hosts</h2>
-  <p class="sub">Budget hosts are cheaper per gigabyte. Here's what the extra pays for.</p>
-  <table class="cmp">
-    <tr><th></th><th>Sawco Host</th><th>Typical budget host</th></tr>
-    <tr><td>Mods installed and tested for you</td><td>Included on Iron and Diamond</td><td class="no">Do it yourself</td></tr>
-    <tr><td>Anticheat</td><td>Built in</td><td class="no">Find and install one</td></tr>
-    <tr><td>Anti-xray</td><td>On by default</td><td class="no">Find and install one</td></tr>
-    <tr><td>Custom mods for your server</td><td>Available</td><td class="no">Not offered</td></tr>
-    <tr><td>Who answers support</td><td>The people who built it</td><td class="no">Ticket queue</td></tr>
-  </table>
+<section style="padding-top:20px"><div class="wrap">
+  <div class="kicker rv">Compared</div>
+  <h2 class="rv">What the extra pays for.</h2>
+  <p class="sub rv">Budget hosts cost less per gigabyte. Here's what you get on top.</p>
+  <div class="cmp rv" id="cmp"></div>
 </div></section>
 
-<section id="faq"><div class="wrap">
-  <h2>Questions</h2>
-  <details><summary>When does it open?</summary><p>As soon as the waitlist is big enough to fill the first machine. Everyone on the waitlist hears first and gets the first month half off.</p></details>
-  <details><summary>Do my friends need to install anything?</summary><p>Not for the anticheat or anti-xray. For modpacks, players install the same pack, and we send a one-click link.</p></details>
-  <details><summary>Can I bring my existing world?</summary><p>Yes. Send us the world folder or let us pull it from your old host, for free.</p></details>
-  <details><summary>Java or Bedrock?</summary><p>Java Edition at launch.</p></details>
-  <details><summary>What's your refund policy?</summary><p>If your server isn't working in your first 7 days and we can't fix it, you get your money back.</p></details>
-</div></section>
-
-<section id="waitlist"><div class="wrap wait">
-  <div>
-    <h2>Join the waitlist</h2>
-    <p class="sub" style="margin:0">No payment now. You'll get an email when your server is ready, with the first month half off.</p>
+<section id="faq"><div class="wrap faq">
+  <div><div class="kicker rv">FAQ</div><h2 class="rv">Questions.</h2><p class="sub rv">Anything else? Ask when you join the waitlist and we'll answer by email.</p></div>
+  <div class="rv">
+    <details open><summary>When does it open?</summary><p>As soon as the waitlist is big enough to fill the first machine. Everyone on the waitlist hears first and gets the first month half off.</p></details>
+    <details><summary>Do my friends need to install anything?</summary><p>Not for the anticheat or anti-xray. For modpacks, players install the same pack, and we send a one-click link.</p></details>
+    <details><summary>Can I bring my existing world?</summary><p>Yes. Send us the world folder or let us pull it from your old host, for free.</p></details>
+    <details><summary>Java or Bedrock?</summary><p>Java Edition at launch.</p></details>
+    <details><summary>What's your refund policy?</summary><p>If your server isn't working in your first 7 days and we can't fix it, you get your money back.</p></details>
   </div>
-  <form id="wl" novalidate>
-    <label>Email<input type="email" name="email" required autocomplete="email" placeholder="you@example.com"></label>
-    <label>Plan<select name="plan"><option>Stone</option><option selected>Iron</option><option>Diamond</option><option>Not sure yet</option></select></label>
-    <label>What do you want to run? <span style="opacity:.7">(optional)</span><textarea name="details" rows="3" placeholder="e.g. Create mod pack for 6 friends, Fabric 26.4 survival..."></textarea></label>
-    <button class="btn" type="submit">Join the waitlist</button>
-    <div class="msg" id="msg" role="status"></div>
-  </form>
+</div></section>
+
+<section id="waitlist" style="padding-top:20px"><div class="wrap">
+  <div class="cta-box rv">
+    <div>
+      <div class="kicker">Early access</div>
+      <h2>Get your server first.</h2>
+      <p class="sub" style="margin:0">No payment now. We'll email you when your server is ready.</p>
+      <div class="perks">
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="m5 12 5 5L20 7"/></svg>First month half off</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="m5 12 5 5L20 7"/></svg>First pick of machine spots</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="m5 12 5 5L20 7"/></svg>No spam, just the launch email</span>
+      </div>
+    </div>
+    <form id="wl" novalidate>
+      <label>Email<input type="email" name="email" required autocomplete="email" placeholder="you@example.com"></label>
+      <div><label style="margin-bottom:7px">Plan</label>
+        <div class="planpick">
+          <input type="radio" name="plan" id="p1" value="Stone"><label for="p1">Stone<small>$14</small></label>
+          <input type="radio" name="plan" id="p2" value="Iron" checked><label for="p2">Iron<small>$28</small></label>
+          <input type="radio" name="plan" id="p3" value="Diamond"><label for="p3">Diamond<small>$40</small></label>
+        </div>
+      </div>
+      <label><span>What do you want to run? <span style="font-weight:400;color:var(--dim)">(optional)</span></span><textarea name="details" rows="3" placeholder="Create modpack for 6 friends, Fabric 26.4 survival..."></textarea></label>
+      <button class="btn" type="submit">Join the waitlist</button>
+      <div class="msg" id="msg" role="status"></div>
+    </form>
+  </div>
 </div></section>
 
 <footer><div class="wrap">
-  <div>© <span id="yr"></span> Sawco Host</div>
-  <div>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</div>
+  <a class="brand" href="#top"><img src="icon.svg" alt="">Sawco Host</a>
+  <div>© <span id="yr"></span> Sawco Host. Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</div>
 </div></footer>
 
 <script>
 // Paste a form service link here (for example a Formspree form URL) to start collecting sign-ups.
 const WAITLIST_URL = '';
 
-document.getElementById('yr').textContent = new Date().getFullYear();
-const form = document.getElementById('wl'), msg = document.getElementById('msg');
-document.querySelectorAll('[data-plan]').forEach(a => a.addEventListener('click', () => { form.plan.value = a.dataset.plan; }));
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+$('#yr').textContent = new Date().getFullYear();
+addEventListener('scroll', () => $('#hdr').classList.toggle('scrolled', scrollY > 20), { passive: true });
+
+// reveal on scroll, staggered
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
+$$('.rv').forEach(el => { const sib = [...el.parentElement.children].filter(x => x.classList.contains('rv')); el.style.transitionDelay = Math.min(sib.indexOf(el), 6) * 70 + 'ms'; io.observe(el); });
+new IntersectionObserver(([e]) => { if (e.isIntersecting) $('#mock').classList.add('flat'); }, { threshold: .35 }).observe($('#mock'));
+$$('.tile').forEach(t => t.addEventListener('pointermove', e => { const r = t.getBoundingClientRect(); t.style.setProperty('--mx', e.clientX - r.left + 'px'); t.style.setProperty('--my', e.clientY - r.top + 'px'); }));
+$('#track').innerHTML += $('#track').innerHTML;
+
+// pixel-art ore icons, painted in code
+function rnd(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
+$$('canvas[data-ore]').forEach((c, i) => {
+  c.width = c.height = 8; const x = c.getContext('2d'), r = rnd(i * 97 + 13), ore = c.dataset.ore;
+  for (let py = 0; py < 8; py++) for (let px = 0; px < 8; px++) { const v = 95 + r() * 40 | 0; x.fillStyle = `rgb(${v},${v + 4},${v})`; x.fillRect(px, py, 1, 1); }
+  for (const [px, py] of [[1, 1], [2, 1], [2, 2], [5, 2], [6, 3], [5, 3], [2, 5], [3, 5], [3, 6], [5, 6]]) { x.fillStyle = ore; x.fillRect(px, py, 1, 1); x.fillStyle = 'rgba(255,255,255,.35)'; if (r() > .6) x.fillRect(px, py, 1, 1); }
+  c.style.imageRendering = 'pixelated'; c.style.borderRadius = '8px';
+});
+
+// anti-xray picture: fake ores everywhere vs the real few
+(function () {
+  const ores = ['#5fe7e0', '#ffcf5c', '#e8c9a8', '#ff5b5b', '#4da3ff', '#43d17a'];
+  const paint = (id, chance, seed) => { const c = $(id), x = c.getContext('2d'), r = rnd(seed);
+    for (let py = 0; py < 24; py++) for (let px = 0; px < 24; px++) { const v = 70 + r() * 30 | 0, deep = py > 13; x.fillStyle = deep ? `rgb(${v - 25},${v - 22},${v - 16})` : `rgb(${v},${v + 3},${v})`; x.fillRect(px, py, 1, 1); }
+    const rr = rnd(seed + 7); for (let i = 0; i < chance; i++) { const px = rr() * 22 | 0, py = rr() * 22 | 0, col = ores[rr() * ores.length | 0]; x.fillStyle = col; x.fillRect(px, py, 2, 1); x.fillRect(px + (rr() > .5 ? 1 : 0), py + 1, 1, 1); }
+  };
+  paint('#xr1', 70, 5); paint('#xr2', 5, 5);
+})();
+
+// backup bars
+$('#tl').innerHTML = Array.from({ length: 14 }, (_, i) => `<i style="height:${40 + Math.sin(i * 1.3) * 18 + i * 3}%"${i === 13 ? ' class="now"' : ''}></i>`).join('');
+
+// live-looking logs
+const names = ['Steve_Builds', 'mossy_alex', 'PixelPaws', 'Notch_Fan_09', 'creeperking', 'Lumi'];
+const pick = a => a[Math.random() * a.length | 0];
+function ticker(el, lines, max, every) {
+  const add = () => { const [cls, txt] = lines(); const d = document.createElement('div'); d.className = cls; d.textContent = txt; el.append(d); while (el.children.length > max) el.firstChild.remove(); };
+  for (let i = 0; i < max; i++) add();
+  if (!still) setInterval(add, every);
+}
+const t = () => new Date().toTimeString().slice(0, 8);
+ticker($('#feed'), () => pick([
+  ['r', `[AC] ${pick(names)} failed Fly (hovered 9 ticks)`], ['r', `[AC] ${pick(names)} failed Reach (4.8 > 3.3)`],
+  ['y', `[AC] ${pick(names)} failed Speed  VL ${(Math.random() * 30 + 5).toFixed(1)}`], ['r', `[AC] Kicked ${pick(names)}: KillAura`],
+  ['m', `[AC] ${pick(names)} passed all checks`], ['y', `[AC] ${pick(names)} failed Timer (+340 ms)`], ['g', `[AntiXray] hid ores in 12 chunks`]]), 8, 1700);
+ticker($('#con'), () => pick([
+  ['', `[${t()}] ${pick(names)} joined the game`], ['m', `[${t()}] Saving the game`], ['g', `[${t()}] Backup saved: world (412 MB)`],
+  ['', `[${t()}] <${pick(names)}> anyone want to raid the end?`], ['', `[${t()}] ${pick(names)} has made the advancement [Diamonds!]`],
+  ['r', `[${t()}] [AC] ${pick(names)} failed Speed VL 12.0`], ['y', `[${t()}] Auto-restart set for 4:00 AM`]]), 8, 2100);
+
+// comparison table
+const Y = '<svg class="yes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="m5 12 5 5L20 7"/></svg>', N = '<svg class="no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+$('#cmp').innerHTML = '<div class="row head"><div></div><div>Sawco Host</div><div>Budget host</div></div>' + [
+  ['Mods installed and tested for you', 'Iron and Diamond', 'Do it yourself'], ['Anticheat', 'Built in', 'Find one'], ['Anti-xray', 'On by default', 'Find one'],
+  ['Custom mods for your server', 'Available', 'Not offered'], ['Who answers support', 'The people who built it', 'Ticket queue']
+].map(([a, b, c]) => `<div class="row"><div>${a}</div><div>${Y}${b}</div><div>${N}${c}</div></div>`).join('');
+
+// waitlist
+const form = $('#wl'), msg = $('#msg');
+$$('[data-plan]').forEach(a => a.addEventListener('click', () => { form.querySelector(`input[value="${a.dataset.plan}"]`).checked = true; }));
 form.addEventListener('submit', async e => {
-  e.preventDefault();
-  msg.className = 'msg';
+  e.preventDefault(); msg.className = 'msg';
   if (!/^\S+@\S+\.\S+$/.test(form.email.value.trim())) { msg.className = 'msg err'; msg.textContent = 'Please enter a valid email.'; form.email.focus(); return; }
   if (!WAITLIST_URL) { msg.className = 'msg err'; msg.textContent = "Sign-ups aren't open yet. Check back soon!"; return; }
   const btn = form.querySelector('button'); btn.disabled = true; msg.textContent = 'Sending...';
-  try {
-    const r = await fetch(WAITLIST_URL, { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(form) });
-    if (!r.ok) throw 0;
-    msg.className = 'msg ok'; msg.textContent = "You're on the list! We'll email you when it opens."; form.reset();
-  } catch { msg.className = 'msg err'; msg.textContent = 'That didn\'t go through. Please try again.'; }
+  try { const r = await fetch(WAITLIST_URL, { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(form) }); if (!r.ok) throw 0; msg.className = 'msg ok'; msg.textContent = "You're on the list! We'll email you when it opens."; form.reset(); }
+  catch { msg.className = 'msg err'; msg.textContent = "That didn't go through. Please try again."; }
   btn.disabled = false;
 });
+</script>
+
+<script type="module">
+// The 3D block island in the hero, built from code.
+const canvas = document.getElementById('world');
+try {
+  const T = await import('./three.module.js');
+  const R = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
+  R.outputColorSpace = T.SRGBColorSpace;
+  const scene = new T.Scene(), cam = new T.PerspectiveCamera(32, 1, .1, 200);
+  scene.fog = new T.Fog(0x060d09, 70, 120);
+  scene.add(new T.HemisphereLight(0xcfeaff, 0x203018, 1.1));
+  const sun = new T.DirectionalLight(0xfff1d6, 2.4); sun.position.set(18, 30, 12); sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20 }); sun.shadow.bias = -.0005; scene.add(sun);
+
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const S = 13, blocks = [], H = new Map();
+  const n2 = (x, z) => Math.sin(x * .55 + 1.3) * Math.cos(z * .5 - .7) + Math.sin((x + z) * .32) * .8 + Math.cos(x * .21 - z * .37) * .6;
+  for (let x = -S; x <= S; x++) for (let z = -S; z <= S; z++) {
+    const d = Math.hypot(x * 1.05, z) / S; if (d > 1) continue;
+    const h = Math.round(Math.max(0, (1 - d * d) * 6 + n2(x, z) * 1.6 - .4)); H.set(x + ',' + z, h);
+    for (let y = -3; y <= h; y++) { if (y < h - 3 && Math.abs(x) < S * .6 && Math.abs(z) < S * .6 && y > -3) continue;
+      const top = y === h, kind = h <= 0 && top ? 'sand' : top ? 'grass' : y > h - 3 ? 'dirt' : 'stone';
+      blocks.push([x, y, z, kind]); }
+    // ores showing in the cliffs underneath
+  }
+  for (let i = 0; i < 260; i++) { const x = (rnd() * 2 - 1) * S | 0, z = (rnd() * 2 - 1) * S | 0, h = H.get(x + ',' + z); if (h === undefined || Math.hypot(x * 1.05, z) / S > .8) continue; const y = -4 - (rnd() * 3 | 0); blocks.push([x, y, z, rnd() > .9 ? 'diamond' : 'stone']); for (let k = y + 1; k < -3; k++) blocks.push([x, k, z, 'stone']); }
+  // trees
+  const trees = [];
+  for (let i = 0; i < 40 && trees.length < 7; i++) {
+    const x = Math.round((rnd() * 2 - 1) * S * .7), z = Math.round((rnd() * 2 - 1) * S * .7), h = H.get(x + ',' + z);
+    if (!h || h < 2 || trees.some(t => Math.abs(t[0] - x) + Math.abs(t[1] - z) < 5)) continue; trees.push([x, z]);
+    const th = 3 + (rnd() * 2 | 0); for (let y = 1; y <= th; y++) blocks.push([x, h + y, z, 'log']);
+    for (let lx = -2; lx <= 2; lx++) for (let lz = -2; lz <= 2; lz++) for (let ly = th - 1; ly <= th + 1; ly++) {
+      const r = Math.abs(lx) + Math.abs(lz) + (ly - th) * 1.4; if (r > 3.2 || (lx === 0 && lz === 0 && ly < th + 1) || rnd() < .12) continue; blocks.push([x + lx, h + ly, z + lz, 'leaf']); }
+  }
+  // a little cabin
+  { const cx = -3, cz = 3, h = H.get(cx + ',' + cz) ?? 3;
+    for (let x = -2; x <= 2; x++) for (let z = -2; z <= 2; z++) { for (let y = 1; y <= 3; y++) if (Math.abs(x) === 2 || Math.abs(z) === 2) { if (!(x === 0 && z === 2 && y < 3) && !(y === 2 && Math.abs(x) === 2 && z === 0)) blocks.push([cx + x, h + y, cz + z, (Math.abs(x) === 2 && Math.abs(z) === 2) ? 'log' : 'plank']); }
+      blocks.push([cx + x, h, cz + z, 'plank']); }
+    for (let x = -3; x <= 3; x++) for (let z = -3; z <= 3; z++) { const y = 4 + Math.min(2 - Math.min(Math.abs(x), 2), 2); const ry = h + 4 + (2 - Math.max(Math.abs(x), Math.abs(z)) > 0 ? 1 : 0); blocks.push([cx + x, ry, cz + z, 'roof']); }
+    blocks.push([cx, h + 6, cz, 'roof']);
+    for (let x = -2; x <= 2; x++) for (let z = -2; z <= 2; z++) H.set((cx + x) + ',' + (cz + z), 99);
+  }
+  const COL = { grass: 0x6fcf48, dirt: 0x8a6243, stone: 0x7d8584, sand: 0xe3d49a, log: 0x6b4a2b, leaf: 0x3e9b3a, plank: 0xb98a55, roof: 0x8f3b2e, diamond: 0x5fe7e0 };
+  const geo = new T.BoxGeometry(1, 1, 1), groups = {};
+  for (const b of blocks) (groups[b[3]] ||= []).push(b);
+  const island = new T.Group(); scene.add(island);
+  const m4 = new T.Matrix4(), col = new T.Color();
+  for (const [k, list] of Object.entries(groups)) {
+    const mat = new T.MeshLambertMaterial({ color: 0xffffff, emissive: k === 'diamond' ? 0x1a6f6a : 0 });
+    const mesh = new T.InstancedMesh(geo, mat, list.length); mesh.castShadow = mesh.receiveShadow = true;
+    list.forEach(([x, y, z], i) => { m4.makeTranslation(x, y, z); mesh.setMatrixAt(i, m4); col.setHex(COL[k]).offsetHSL(0, 0, (Math.random() - .5) * (k === 'leaf' ? .09 : .05)); mesh.setColorAt(i, col); });
+    island.add(mesh);
+  }
+  // water ring
+  const water = new T.Mesh(new T.CylinderGeometry(S + 4.5, S + 4.5, .7, 64), new T.MeshLambertMaterial({ color: 0x2b8fd6, transparent: true, opacity: .72 }));
+  water.position.y = -.25; water.receiveShadow = true; island.add(water);
+  // clouds
+  const clouds = new T.Group(), cm = new T.MeshLambertMaterial({ color: 0xffffff, transparent: true, opacity: .9 });
+  for (let i = 0; i < 4; i++) { const c = new T.Group(); for (let j = 0; j < 5; j++) { const b = new T.Mesh(new T.BoxGeometry(3 + rnd() * 3, 1, 2 + rnd() * 2), cm); b.position.set(j * 2 - 4, rnd() * .4, rnd() * 2 - 1); c.add(b); }
+    c.position.set((rnd() * 2 - 1) * 11, 16 + rnd() * 2, (rnd() * 2 - 1) * 11); clouds.add(c); }
+  scene.add(clouds);
+
+  const size = () => { const r = canvas.getBoundingClientRect(); R.setSize(r.width, r.height, false); cam.aspect = r.width / r.height; cam.updateProjectionMatrix(); };
+  new ResizeObserver(size).observe(canvas); size();
+  let mx = 0, my = 0; addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; });
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches; let vis = true;
+  new IntersectionObserver(([e]) => vis = e.isIntersecting).observe(canvas);
+  const clock = new T.Clock(); let a = .6;
+  (function loop() {
+    requestAnimationFrame(loop); if (!vis) return;
+    const t = clock.getElapsedTime(), dt = Math.min(clock.getDelta(), .05);
+    if (!still) a += .0025;
+    const rad = 58; cam.position.set(Math.cos(a) * rad, 32 - my * 6, Math.sin(a) * rad); cam.position.x += mx * 6; cam.lookAt(0, 1.5, 0);
+    island.position.y = still ? 0 : Math.sin(t * .8) * .35;
+    water.position.y = -.25 + Math.sin(t * 1.6) * .06;
+    clouds.children.forEach((c, i) => { c.position.x += .012 * (i % 2 ? 1 : -1); if (Math.abs(c.position.x) > 14) c.position.x *= -.95; });
+    R.render(scene, cam);
+  })();
+  document.querySelector('.stage .fallback').remove();
+} catch (e) { canvas.remove(); }
 </script>
 </body>
 </html>
