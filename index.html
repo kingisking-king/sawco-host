@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sawco Host · Modded game server hosting</title>
-<meta name="description" content="Managed Minecraft: Java Edition servers with mods set up for you, built-in anticheat and anti-xray, and daily backups.">
+<meta name="description" content="Managed Minecraft: Java Edition servers with mods set up for you, anti-xray, optional Sawco AntiCheat and daily backups.">
 <meta name="theme-color" content="#060d09">
 <link rel="icon" href="icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -272,10 +272,10 @@ footer .brand{font-size:16px;color:var(--text)}
   <div>
     <div class="pill rv"><b>SOON</b> Waitlist gets the first month half off</div>
     <h1 class="rv">Your modded server,<br><span class="g">built for you.</span></h1>
-    <p class="lead rv">Tell us what you want to play. We install the mods, fix the crashes and hand you a server that just works, with anticheat and anti-xray already on.</p>
+    <p class="lead rv">Tell us what you want to play. We install the mods, fix the crashes and hand you a server that just works. Anti-xray is on, and Sawco AntiCheat is one click away.</p>
     <div class="cta rv"><a class="btn" href="#waitlist">Join the waitlist <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn ghost" href="#plans">See plans</a></div>
     <div class="trust rv">
-      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8.3 8 9 4.6-.7 8-4 8-9V6z"/></svg>Anticheat included</span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8.3 8 9 4.6-.7 8-4 8-9V6z"/></svg>Optional anticheat</span>
       <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Daily backups</span>
       <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 5 5L20 7"/></svg>Cancel any time</span>
     </div>
@@ -311,8 +311,8 @@ footer .brand{font-size:16px;color:var(--text)}
       </div>
     </div>
     <div class="tile c3 rv">
-      <h3>Sawco AntiCheat, built in</h3>
-      <p>Our own server-side anticheat with 16 checks catches fly, speed, reach and kill aura. Players don't install anything.</p>
+      <h3>Sawco AntiCheat, when you want it</h3>
+      <p>Our own server-side anticheat with 16 checks catches fly, speed, reach and kill aura. Turn it on with one click, or leave it off. Players don't install anything.</p>
       <div class="vis feed" id="feed"></div>
     </div>
     <div class="tile c4 rv">
@@ -385,7 +385,7 @@ footer .brand{font-size:16px;color:var(--text)}
 <section id="plans"><div class="wrap">
   <div class="kicker rv">Plans</div>
   <h2 class="rv">Simple monthly plans.</h2>
-  <p class="sub rv">Cancel any time. Every plan has anticheat, anti-xray, daily backups and every loader.</p>
+  <p class="sub rv">Cancel any time. Every plan has anti-xray, daily backups, every loader and optional Sawco AntiCheat.</p>
   <div class="plans">
     <div class="plan rv">
       <canvas class="ore" data-ore="#9aa3a8"></canvas>
@@ -544,7 +544,7 @@ ticker($('#con'), () => pick([
 // comparison table
 const Y = '<svg class="yes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="m5 12 5 5L20 7"/></svg>', N = '<svg class="no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 $('#cmp').innerHTML = '<div class="row head"><div></div><div>Sawco Host</div><div>Budget host</div></div>' + [
-  ['Mods installed and tested for you', 'Iron and Diamond', 'Do it yourself'], ['Anticheat', 'Built in', 'Find one'], ['Anti-xray', 'On by default', 'Find one'],
+  ['Mods installed and tested for you', 'Iron and Diamond', 'Do it yourself'], ['Anticheat', 'One click, if you want it', 'Find one'], ['Anti-xray', 'On by default', 'Find one'],
   ['Custom mods for your server', 'Available', 'Not offered'], ['Who answers support', 'The people who built it', 'Ticket queue']
 ].map(([a, b, c]) => `<div class="row"><div>${a}</div><div>${Y}${b}</div><div>${N}${c}</div></div>`).join('');
 
